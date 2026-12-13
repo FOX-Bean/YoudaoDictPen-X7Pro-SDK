@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+# Disabled the debug uart i/o
+#
+
+case "$1" in
+start)
+	threshold_lower_voltage=3200000
+
+	while [ true ]; do
+		voltage_now=`cat /sys/class/power_supply/battery/voltage_now`
+		cur_charge_state=`cat /sys/class/power_supply/battery/status`
+		is_trickle_charge=`i2cget -f -y 0 0x20 0xeb | awk '{printf("%d\n", rshift(and($0, 0x70),4))}'`
+
+		echo "Voltage:$voltage_now Charge_state:$cur_charge_state is_trickle_charge:$is_trickle_charge" > /dev/kmsg
+
+		if [ "Charging" == "${cur_charge_state}" ]; then
+			if [ $is_trickle_charge -eq 2 ];then
+				#1.now trickle charging,show charging logo
+				echo "now trickle charging,show charging logo" > /dev/kmsg
+				if ! ps | grep drmshow_multi | grep -v grep > /dev/null 2>&1; then
+					echo "run drmshow_multi" > /dev/kmsg
+					drmshow_multi /usr/bin &
+				fi
+			else
+				#2.normal charging,startup
+				echo "normal charging:startup" > /dev/kmsg
+				break;
+			fi
+		else
+			if [ $voltage_now -lt $threshold_lower_voltage ]; then
+				#3: low voltage,not charging: show logo & poweroff
+				echo "not charging,low voltage: show logo & poweroff" > /dev/kmsg
+				update_engine --misc=now
+				if ! ps | grep drmshow_multi | grep -v grep > /dev/null 2>&1; then
+					drmshow /usr/bin/battery_level_0.jpeg &
+				else
+					killall -9 drmshow_multi
+				fi
+				sleep 1
+				killall -9 rcS
+				nohup poweroff > /dev/null 2>&1 &
+				sleep 60
+			else
+				#4: voltage reach startup condition,startup
+				echo "not charging,high voltage:startup" > /dev/kmsg
+				break;
+			fi
+		fi
+		sleep 1
+	done
+
+	echo "battery reach startup condition,booting" > /dev/kmsg
+	if ps | grep drmshow_multi | grep -v grep > /dev/null 2>&1; then
+		echo "kill drmshow_multi" > /dev/kmsg
+		killall -15 drmshow_multi
+		sleep 5
+		killall -9 drmshow_multi
+	fi
+
+		echo "S01 run=================" > /dev/kmsg
+		{
+			single_drm
+			insmod /system/lib/modules/sitronix-ts.ko
+		}&
+		# set timezone to Asia/Shanghai
+		hwclock -t
+		# disabled debug uart i/o
+		devmem  0xff080018 32 0x110000
+        ;;
+stop)
+        sleep 0.5
+        ;;
+*)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+esac
+
+exit 0

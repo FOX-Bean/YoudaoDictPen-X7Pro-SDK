@@ -1,0 +1,23 @@
+#!/bin/sh
+bootmedium=emmc
+linkdev(){
+if [ ! -d "/dev/block/by-name" ];then
+mkdir -p /dev/block/by-name
+cd /dev/block/by-name
+ln -sf /dev/mmcblk0p1 uboot_a
+ln -sf /dev/mmcblk0p2 uboot_b
+ln -sf /dev/mmcblk0p3 trust_a
+ln -sf /dev/mmcblk0p4 trust_b
+ln -sf /dev/mmcblk0p5 misc
+ln -sf /dev/mmcblk0p6 meta
+ln -sf /dev/mmcblk0p7 boot_a
+ln -sf /dev/mmcblk0p8 boot_b
+ln -sf /dev/mmcblk0p9 recovery
+ln -sf /dev/mmcblk0p10 system_a
+ln -sf /dev/mmcblk0p11 system_b
+ln -sf /dev/mmcblk0p12 userdata
+ln -sf /dev/mmcblk0p13 userdisk
+fi }
+case $1 in start) linkdev;
+;; linkdev) linkdev ;
+;; stop) printf stop $0 finished\n ;; *) echo Usage: $0 {start|stop} exit 1 ;; esac

@@ -1,0 +1,81 @@
+#!/bin/sh
+APP_PATH=/oem/YoudaoDictPen/output
+cd $APP_PATH
+export LD_LIBRARY_PATH=$APP_PATH/libs:$LD_LIBRARY_PATH:/etc/miniapp/jsapis:/etc/miniapp/messageknife
+
+if [ ! -d /userdata/applog ] ;then
+	mkdir /userdata/applog
+fi
+
+#enable core dump
+if [ ! -d /userdisk/corefile ] ;then
+	mkdir /userdisk/corefile
+fi
+
+save_core=`cat /userdata/cfg/debug.cfg | grep "save_core=" | awk -F= '{print $2}'`
+if [ "1" == "$save_core" ] ;then
+    ulimit -c 10485760
+    echo 1 > /proc/sys/kernel/core_uses_pid
+    echo "/userdisk/corefile/core-%e-%p-%t" > /proc/sys/kernel/core_pattern
+else
+    ulimit -c 0
+fi
+
+if [ ! -d /userdata/DictPenData/CapData ] ;then
+	mkdir -p /userdata/DictPenData/CapData
+fi
+
+
+#log_num=`find /userdata/applog/ -name "DictPen*" | wc -l`
+#log_num=`expr $log_num - 10`
+#
+#log_file=`find /userdata/applog/ -name "DictPen*"`
+#if [ "${log_file}" ];then
+#	echo ${log_file} | xargs ls -tr | head -1 | xargs rm
+#fi
+
+#find /data/applog/ -name "DictPen*" | xargs ls -tr | head -1 | xargs rm
+
+rm -rf /data/applog/DictPen*
+
+LOG_FILE=/userdata/applog/DictPen_`date +%Y%m%d_%H%M%S`.log
+
+if [ -n "`dmesg -c|grep "EXT4-fs error"`" ];then
+    reboot
+    exit
+fi
+
+#export ENABLE_BOOT_TIME_TRACK=1
+/usr/bin/switchPartition > /dev/null 2>&1
+echo "before miniapp" >/dev/kmsg
+/usr/bin/miniapp > $LOG_FILE 2>&1
+
+now_time=`date +%s`
+if [ ! -f /tmp/app_crash_time ] || [ "" == "`cat /tmp/app_crash_time`" ] ;then
+        echo $now_time > /tmp/app_crash_time
+fi
+if [ ! -f /tmp/app_crash_count ] || [ "" == "`cat /tmp/app_crash_count`" ] ;then
+        echo 0 > /tmp/app_crash_count
+fi
+last_crash_time=`cat /tmp/app_crash_time`
+
+if [ `expr $now_time - $last_crash_time` -lt 15 ]; then
+        app_crash_cnt=`cat /tmp/app_crash_count`
+        echo `expr $app_crash_cnt + 1` > /tmp/app_crash_count
+else
+	echo 0 > /tmp/app_crash_count
+fi
+echo $now_time > /tmp/app_crash_time
+
+if [ `cat /tmp/app_crash_count` -eq 2 ];then
+    dmesg -c
+fi
+
+if [ `cat /tmp/app_crash_count` -gt 5 -a "$SLOT" != "_r" ] ; then
+    if [ -n "`dmesg -c|grep "EXT4-fs error"`" ];then
+        rm -rf /userdata/miniapp/* 
+    fi
+
+    /usr/bin/update_engine --misc=clear
+    reboot
+fi

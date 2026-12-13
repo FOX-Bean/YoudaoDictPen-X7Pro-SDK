@@ -1,0 +1,31 @@
+#!/bin/sh
+
+case "$1" in
+    start)
+        printf "Starting collect_panic"
+        # copy last log at kernel panic
+        is_crash=`cat /sys/fs/pstore/console-ramoops-0 |grep "Call trace"`
+        is_panic=`cat /sys/fs/pstore/console-ramoops-0 |grep "panic"`
+        if [ "" != "$is_crash" ] || [ "" != "$is_panic" ] ; then
+            panic_dir=kernel_panic_`date +%Y%m%d_%H%M%S`
+            if [ ! -d /userdata/syslog/$panic_dir ]; then
+                mkdir -p /userdata/syslog/$panic_dir
+            fi
+            cp /sys/fs/pstore/* /userdata/syslog/$panic_dir
+        fi
+        if [ -f "/userdisk/corefile" ];then
+            rm -rf /userdisk/corefile
+        fi
+        mkdir -p /userdisk/corefile
+        cp /tmp/mountall* /userdisk/corefile
+    ;;
+  stop)
+        printf "Stopping collect_panic"
+        echo "OK"
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+esac
+
+exit $?

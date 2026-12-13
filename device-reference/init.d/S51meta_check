@@ -1,0 +1,95 @@
+#!/bin/sh
+
+TMP_META=/tmp/meta.img
+BACKUP_META=/backup/meta.img
+META_BLOCK=/dev/block/by-name/meta 
+
+meta_image_check_recovery(){
+    md5_tmp_meta=$(md5sum $TMP_META | awk '{ print $1 }')
+    md5_block_meta=$(md5sum $META_BLOCK | awk '{ print $1 }')
+    echo "    $TMP_META $md5_tmp_meta"
+    echo "    $META_BLOCK $md5_block_meta"
+
+    if [ "$md5_tmp_meta" != "$md5_block_meta" ]; then
+        echo "    META MD5 checksums do not match. Performing recovery..."
+        echo "    META MD5 checksums do not match. Performing recovery..." > /dev/kmsg
+
+        dd if=$TMP_META of=$META_BLOCK bs=1k count=384
+
+        echo "    META Recovery completed."
+    else
+        echo "    META MD5 checksums match. No action needed."
+    fi
+}
+
+meta_sensor_cfg_check_recovery(){
+    TARGET=$1
+    vendor_sensor_cfg=$(vendor_storage -r VENDOR_SENSOR_CALIBRATION_ID -t string)
+
+    if [[ "$vendor_sensor_cfg" != *"VENDOR_SENSOR_CALIBRATION_ID"* ]]; then
+        echo "    VENDOR INFO: $vendor_sensor_cfg"
+        echo "    Invalid input format. Expected format: 'VENDOR_SENSOR_CALIBRATION_ID: top=<value>,left=<value>,width=<value>,height=<value>'"
+        exit 1
+    fi
+
+    top=$(echo "$vendor_sensor_cfg" | sed -n 's/.*top=\([0-9]*\).*/\1/p')
+    left=$(echo "$vendor_sensor_cfg" | sed -n 's/.*left=\([0-9]*\).*/\1/p')
+    width=$(echo "$vendor_sensor_cfg" | sed -n 's/.*width=\([0-9]*\).*/\1/p')
+    height=$(echo "$vendor_sensor_cfg" | sed -n 's/.*height=\([0-9]*\).*/\1/p')
+    blackedge=$(echo "$vendor_sensor_cfg" | sed -n 's/.*blackedge=\([0-9]*\).*/\1/p')
+
+    if [ "$blackedge" == "" ];then
+        blackedge=0
+    else
+        top=$(echo $top - $blackedge | bc)
+    fi
+
+    meta_info=$( make_meta -d $TARGET | grep cmdline | head -n 1)
+    meta_top=$(echo "$meta_info" | sed -n 's/.*rk_cam_win_top=\([0-9]*\).*/\1/p')
+    meta_left=$(echo "$meta_info" | sed -n 's/.*rk_cam_win_left=\([0-9]*\).*/\1/p')
+    meta_width=$(echo "$meta_info" | sed -n 's/.*rk_cam_w=\([0-9]*\).*/\1/p')
+    meta_height=$(echo "$meta_info" | sed -n 's/.*rk_cam_h=\([0-9]*\).*/\1/p')
+
+    echo "    VENDOR: $top $left $width $height"
+    echo "    $TARGET:   $meta_top $meta_left $meta_width $meta_height"
+    if [ "$top" -eq "$meta_top" ] && [ "$left" -eq "$meta_left" ] && [ "$width" -eq "$meta_width" ] && [ "$height" -eq "$meta_height" ]; then
+        echo "    SENSOR_CALIBRATION info match."
+    else
+        echo "    SENSOR_CALIBRATION info not  match. update $TARGET"
+        if [ "$TARGET" == "$META_BLOCK" ];then
+            echo "    SENSOR_CALIBRATION info not  match. update $TARGET" > /dev/kmsg
+        fi
+        make_meta --update --meta_path $TARGET --rk_cam_win_top "$top" --rk_cam_win_left "$left" --rk_cam_w "$width" --rk_cam_h "$height"
+    fi
+
+}
+
+case "$1" in
+    start)
+        echo "Starting meta check:"
+        
+        if [ ! -f $BACKUP_META ];then
+            echo "    /backup meta.img not found!"
+            echo "    /backup meta.img not found!" > /dev/kmsg
+            echo "meta sensor cfg check: "
+            meta_sensor_cfg_check_recovery $META_BLOCK
+        else
+            echo "meta image check: "
+
+            # META_BLOCK maybe bigger than /backup/meta.img ,so dd META_BLOCK to /tmp/ first
+            dd if=$META_BLOCK of=$TMP_META
+            dd if=$BACKUP_META of=$TMP_META conv=notrunc
+            meta_sensor_cfg_check_recovery $TMP_META
+            meta_image_check_recovery
+            rm $TMP_META
+        fi
+    ;;
+  stop)
+    echo "OK"
+    ;;
+  *)
+    echo "Usage: $0 {start|stop}"
+    exit 1
+esac
+
+exit $?

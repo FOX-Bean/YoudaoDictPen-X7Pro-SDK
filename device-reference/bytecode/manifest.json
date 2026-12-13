@@ -1,0 +1,54 @@
+{
+  "appName": "录音服务",
+  "version": "2.34.0",
+  "appid": "8001670668055425",
+  "quickjs": {
+    "version": "20200705",
+    "bigNum": false
+  },
+  "meta": {
+    "otaVersion": "4.34.0"
+  },
+  "props": {
+    "supportUnInstall": false,
+    "addDesktop": {
+      "coco_platform": false,
+      "almond_platform": false,
+      "x3s_platform": false,
+      "apollo_platform": false,
+      "plum_platform": false,
+      "melon_platform": false,
+      "exam_platform": false,
+      "olive_platform": false,
+      "hermes_platform": false,
+      "hermes_plus_platform": false,
+      "y06_platform": false
+    }
+  },
+  "cert": {
+    "app.js.bin": {
+      "size": 1445,
+      "md5": "c6903dfcb5750bfcc8c728dad494207d"
+    },
+    "index.js.bin": {
+      "size": 1632,
+      "md5": "673d8cc5dabf4625fd74fa780a7b5827"
+    },
+    "page.js.bin": {
+      "size": 1333,
+      "md5": "d03832ec5a0976999495f2309909eb45"
+    },
+    "services/record-service.js.bin": {
+      "size": 8619,
+      "md5": "587ff56e881fa04cec33e5024fff9df8"
+    },
+    "libs/arm64-y02_1/libbusiness_record.so": {
+      "size": 190360,
+      "md5": "26addbd04b3cb2940e7bf06cc056fb5c"
+    },
+    "libs/arm64-y02_1/libjsapi_record.so": {
+      "size": 206744,
+      "md5": "13016817c18158e9e5ced66175ea7535"
+    }
+  }
+}

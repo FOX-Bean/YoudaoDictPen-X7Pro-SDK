@@ -1,0 +1,20 @@
+{
+  "appName": "X7 Island",
+  "version": "1.0.0",
+  "appid": "8099000000000002",
+  "icon": "app_icon.png",
+  "quickjs": {
+    "version": "20200705",
+    "bigNum": false
+  },
+  "meta": {
+    "otaVersion": "4.34.0"
+  },
+  "props": {
+    "supportUnInstall": true,
+    "addDesktop": {
+      "y02_1_platform": false
+    }
+  },
+  "cert": {}
+}

@@ -1,0 +1,69 @@
+{
+    "version": "0.0.3",
+    "PackageList": [
+        {
+            "id": "8080222437664451",
+            "Name": "桌面",
+            "Category": "HOME",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8080222437664451.amr"
+        },
+        {
+            "id": "8080272425914438",
+            "Name": "设置",
+            "Category": "SETTING",
+            "SystemApp": true,
+            "Important": false,
+            "Path": "resources/presetpkgs/8080272425914438.amr"
+        },
+        {
+            "id": "8080222501178405",
+            "Name": "下拉面板",
+            "Category": "TOP_PANEL",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8080222501178405.amr"
+        },
+        {
+            "id": "8001650599023931",
+            "Name": "播放器",
+            "Category": "MEDIAPLAYER",
+            "SystemApp": true,
+            "Important": false,
+            "Path": "resources/presetpkgs/8001650599023931.amr"
+        },
+        {
+            "id": "8001650875810195",
+            "Name": "播放器-测试",
+            "Category": "MEDIAPLAYER-TEST",
+            "SystemApp": true,
+            "Important": false,
+            "Path": "resources/presetpkgs/8001650875810195.amr"
+        },
+        {
+            "id": "8080252464522508",
+            "Name": "查词翻译",
+            "Category": "SCANTRANS",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8080252464522508.amr"
+        },
+        {
+            "id": "8001666679481944",
+            "Name": "有道输入法",
+            "Category": "Youdao_IM",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8001666679481944.amr"
+        },
+        {
+            "id": "8001670668055425",
+            "Name": "录音服务",
+            "Category": "RECORD_SERVICE",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8001670668055425.amr"
+        }
+    ]
+}

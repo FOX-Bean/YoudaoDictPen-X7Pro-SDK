@@ -1,0 +1,100 @@
+#!/bin/sh
+
+if [ ! -d /userdata/applog ]; then
+	mkdir /userdata/applog
+fi
+
+#enable core dump
+if [ ! -d /userdisk/corefile ]; then
+	mkdir /userdisk/corefile
+fi
+
+save_core=$(cat /userdata/cfg/debug.cfg | grep "save_core=" | awk -F= '{print $2}')
+if [ "1" == "$save_core" ]; then
+	ulimit -c 10485760
+	echo 1 >/proc/sys/kernel/core_uses_pid
+	echo "/userdisk/corefile/core-%e-%p-%t" >/proc/sys/kernel/core_pattern
+else
+	ulimit -c 0
+fi
+
+if [ ! -d /userdata/DictPenData/CapData ]; then
+	mkdir -p /userdata/DictPenData/CapData
+fi
+
+pcba=$(get_pcba_version)
+if [ "$pcba" == "Cherry_V0" ]; then
+	mode=cherry_auto
+elif [ "$pcba" == "Cherry-3566_V0" ]; then
+	mode=cherry_auto
+elif [ "$pcba" == "Cherry_X3" ]; then
+	mode=cherry_no_oid
+elif [ "$pcba" == "Dictpen2.0_V5" ]; then
+	mode=g2_auto
+elif [ "$pcba" == "Cherry_Cvitek_1826_V0" ] \
+	|| [ "$pcba" == "Cherry_Cvitek_1826_V1_5G" ] \
+	|| [ "${pcba}" == "CV1826_Melon_V0" ] \
+	|| [ "${pcba}" == "PineApple_V0" ] \
+	|| [ "${pcba}" == "Plum_V0" ]; then
+	mode=cherry_auto
+elif [ "$pcba" == "Y08_CV1813_V0" ] || [ "$pcba" == "Y18_CV1813_V0" ]; then
+	mode=""
+	start_cmd="chrt -f 50 "   #set SCHED_FIFO priority
+elif [ "$pcba" == "Almond_V0" ]; then
+	mode=cherry_no_oid
+elif [ "$pcba" == "RK3562_Melon_V0" ] || [ "$pcba" == "RK3562_Olive_V0" ]; then
+	mode=cherry_no_oid
+elif [ "$pcba" == "RK3562_Y07_V0" ] || [ "$pcba" == "RK3562_Y03_V0" ] || [ `get_pcba_version` == "RV1126_Y20_V0" ] || [ `get_pcba_version` == "RK3562_Y16_V0" ]; then
+	mode=""
+	start_cmd="chrt -r 10"   #set SCHED_RR priority
+else
+	mode=""
+fi
+
+log_num=$(find /data/applog/ -name "Capframe*" | wc -l)
+log_num=$(expr $log_num - 10)
+find /data/applog/ -name "Capframe*" | xargs ls -tr | head -1 | xargs rm
+
+LOG_FILE=/userdata/applog/Capframe_$(date +%Y%m%d_%H%M%S).log
+
+# Add y01 calibration auto adapter 360x480 -> 360x496
+if [ "$pcba" == "RK3562_Orange_V0" ]; then
+	calibration_param=$(vendor_storage -r VENDOR_SENSOR_CALIBRATION_ID -t string)
+	argv=$(echo "$calibration_param" | grep -Eo "top=[0-9]+,left=[0-9]+,width=[0-9]+,height=[0-9]+")
+	if [ ! "$argv" ]; then
+		echo "No match camera sensor calibration crop paramters, check VENDOR_SENSOR_CALIBRATION_ID!"
+	else
+		ori_x=$(echo "$argv" | grep -Eo "left=[0-9]+" | grep -Eo "[0-9]+")
+		ori_y=$(echo "$argv" | grep -Eo "top=[0-9]+" | grep -Eo "[0-9]+")
+		ori_w=$(echo "$argv" | grep -Eo "width=[0-9]+" | grep -Eo "[0-9]+")
+		ori_h=$(echo "$argv" | grep -Eo "height=[0-9]+" | grep -Eo "[0-9]+")
+		echo "Ori calibration RECT=[${ori_w}x${ori_h}@${ori_x},${ori_y}]"
+		if [ "$ori_h" -eq 480 ]; then
+			echo "Fix y01 calibration auto adapter 360x480 -> 360x496"
+			new_h=$((ori_h + 16))
+			new_y=$((ori_y - 8))
+			echo "New calibration RECT=[${ori_w}x${new_h}@${ori_x},${new_y}]"
+			vendor_storage -w VENDOR_SENSOR_CALIBRATION_ID -t string -i "top=${new_y},left=${ori_x},width=${ori_w},height=${new_h}"
+		fi
+	fi
+fi
+#stdbuf -o0 /usr/bin/CaptureFrame $mode > $LOG_FILE 2>&1
+$start_cmd /usr/bin/CaptureFrame $mode >$LOG_FILE 2>&1
+
+#if crashed ,turn off led
+/usr/bin/len_onoff.sh off
+/usr/bin/len_onoff.sh off IR
+
+#delete redundant logs if number of logs is more than 4.
+f_path="/userdisk/corefile/Capframe*"
+f_num=$(ls $f_path|wc -l)
+f_num=$((f_num - 4))
+
+while [ $f_num -gt 0 ]
+do
+	f_name=$(ls -t $f_path|tail -n 1)
+	rm $f_name
+	f_num=$((f_num - 1))
+done
+
+cp $LOG_FILE /userdisk/corefile/

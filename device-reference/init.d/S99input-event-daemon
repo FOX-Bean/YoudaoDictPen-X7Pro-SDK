@@ -1,0 +1,140 @@
+#! /bin/sh
+
+[ -f /usr/bin/input-event-daemon ] || exit 0
+
+pcba=`get_pcba_version`
+
+start() {
+	if [ "$pcba" == "Dictpen2.0_V4" ] ;then
+		cp /etc/input-event-daemon_V4.conf /data/cfg/input-event-daemon.conf
+	elif [ "" != "`echo $pcba | grep Cherry_V0`" ] ;then
+		cp /etc/input-event-daemon_Cherry.conf /data/cfg/input-event-daemon.conf
+	elif [ "" != "`echo $pcba | grep Cherry-3566`" ] || [ `get_pcba_version` == "Kiwi-3566_V0" ] ;then
+		cp /etc/input-event-daemon_Cherry-3566.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "Almond_V0" ];then
+		echo 25 > /sys/devices/platform/fdd40000.i2c/i2c-0/0-005c/ndt_mod_sleep_cycle
+        cp /etc/input-event-daemon_Almond.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "RK3562_Melon_V0" ];then
+        cp /etc/input-event-daemon_Melon_pro.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "RK3562_Olive_V0" ];then
+        cp /etc/input-event-daemon_Olive.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "RK3562_Orange_V0" ];then
+        cp /etc/input-event-daemon_Orange.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "RK3562_Y02_V0" ];then
+		hw_id=$(cat /sys/devices/platform/ff730000.saradc/iio:device0/in_voltage2_raw)
+		if [ $hw_id -ge 300 ] && [ $hw_id -le 400 ]; then
+			#for Y02 dvt2
+			cp /etc/input-event-daemon_Y02_dvt2.conf /data/cfg/input-event-daemon.conf
+		else
+			cp /etc/input-event-daemon_Y02.conf /data/cfg/input-event-daemon.conf
+		fi
+    elif [ "$pcba" == "RK3562_Y02-1_V0" ];then
+		hw_id=$(cat /sys/devices/platform/ff730000.saradc/iio:device0/in_voltage2_raw)
+		if [ $hw_id -ge 300 ] && [ $hw_id -le 400 ]; then
+			#for Y02 dvt2
+			cp /etc/input-event-daemon_Y02-1_dvt2.conf /data/cfg/input-event-daemon.conf
+		else
+			cp /etc/input-event-daemon_Y02-1.conf /data/cfg/input-event-daemon.conf
+		fi
+    elif [ "$pcba" == "RK3562_Y03_V0" ];then
+        cp /etc/input-event-daemon_Y03.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "RK3326S_Y05_V0" ];then
+        cp /etc/input-event-daemon_Y05.conf /data/cfg/input-event-daemon.conf
+	elif [ "$pcba" == "RK3562_Y07_V0" ];then
+        cp /etc/input-event-daemon_Y07.conf /data/cfg/input-event-daemon.conf
+	elif [ "$pcba" == "RV1126_Y20_V0" ];then
+        cp /etc/input-event-daemon_Y20.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "RK3562_Popcorn_V0" ];then
+        cp /etc/input-event-daemon_Popcorn.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "Cherry-3566_V0" ];then
+		cp /etc/input-event-daemon_Cherry-3566.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "Cherry_V0" ];then
+		cp /etc/input-event-daemon_Cherry.conf /data/cfg/input-event-daemon.conf
+    elif [ "$pcba" == "Apollo_V0" ] || [ "$pcba" == "Apollo_Pro_V0" ]; then
+		cp /etc/input-event-daemon_Apollo.conf /data/cfg/input-event-daemon.conf
+    elif [ "${pcba}" == "Cherry_Cvitek_1826_V0" ] || [ "${pcba}" == "Cherry_Cvitek_1826_V1_5G" ] || [ "${pcba}" == "CV1826_Melon_V0" ]; then
+		cp /etc/input-event-daemon_Coco.conf /data/cfg/input-event-daemon.conf
+    elif [ "${pcba}" == "Plum_V0" ]; then
+		cp /etc/input-event-daemon_Plum.conf /data/cfg/input-event-daemon.conf
+    elif [ "${pcba}" == "Exam_V0" ]; then
+		cp /etc/input-event-daemon_Exam.conf /data/cfg/input-event-daemon.conf
+    elif [ "${pcba}" == "PineApple_V0" ]; then
+		cp /etc/input-event-daemon_Pineapple.conf /data/cfg/input-event-daemon.conf
+    elif [ "${pcba}" == "Y08_CV1813_V0" ]; then
+		cp /etc/input-event-daemon_Y08.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y18_CV1813_V0" ]; then
+		cp /etc/input-event-daemon_Y18.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y15_CV181X_V0" ]; then
+		cp /etc/input-event-daemon_Y15_cvitek.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Hermes_V0" ] || [ "${pcba}" == "Hermes_V1" ]; then
+		cp /etc/input-event-daemon_Hermes.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y24_RV1106_V0" ]; then
+		cp /etc/input-event-daemon_Y24.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Peach_RV1106_V0" ] || [ "${pcba}" == "Peach_Demo_RV1106_V0" ] ; then
+		cp /etc/input-event-daemon_Peach.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Pear_RV1106_V0" ]; then
+		cp /etc/input-event-daemon_Pear.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y09_RV1106_V0" ] || [ "${pcba}" == "Y09P_RV1106_V0" ]; then
+		cp /etc/input-event-daemon_Y09.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y11_RV1106_V0" ]; then
+		cp /etc/input-event-daemon_Y11.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y06_RV1106_V0" ]; then
+		cp /etc/input-event-daemon_Y06.conf /data/cfg/input-event-daemon.conf
+	elif [ "${pcba}" == "Y15_RV1106_V0" ]; then
+		cp /etc/input-event-daemon_Y15.conf /data/cfg/input-event-daemon.conf
+	else
+		cp /etc/input-event-daemon_V0.conf /data/cfg/input-event-daemon.conf
+	fi
+	printf "Starting input-event-daemon: "
+
+	#gsensor
+	num=`cat /proc/bus/input/devices | grep -A9 gsensor_wakeup | grep Handlers | cut -f 2 -d ' ' | cut -f 2 -d =`
+	gsensor=/dev/input/$num
+	ln -s $gsensor /dev/input/by-path/platform-gsensor_wakeup-event
+
+	mount --bind /data/cfg/input-event-daemon.conf /etc/input-event-daemon.conf
+	/usr/bin/input-event-handle init
+
+	#如果充电，开机后亮屏调整充电电流
+    if [ "$pcba" == "Almond_V0" ] || [ "$pcba" == "RK3562_Melon_V0" ] || [ "$pcba" == "RK3562_Olive_V0" ] || [ "$pcba" == "RK3562_Orange_V0" ] || \
+		[ "$pcba" == "RK3562_Y02_V0" ] || [ "$pcba" == "RK3562_Y02-1_V0" ] || [ "$pcba" == "RK3562_Y03_V0" ] || [ "$pcba" == "RK3562_Y07_V0" ] || \
+        [ "$pcba" == "RV1126_Y20_V0" ];then
+        /usr/bin/runGsorChger
+    else
+	    touch /tmp/.screen_state
+    fi
+
+	input-event-daemon -v
+	echo "done"
+}
+
+
+stop() {
+	umount /etc/input-event-daemon.conf
+	printf "Stopping input-event-daemon: "
+	killall input-event-daemon
+	echo "done"
+}
+
+restart() {
+	stop
+	start
+}
+
+# See how we were called.
+case "$1" in
+  start)
+	start
+	;;
+  stop)
+	stop
+	;;
+  restart|reload)
+	restart
+	;;
+  *)
+	echo "Usage: $0 {start|stop|reload|restart}"
+	exit 1
+esac
+
+exit $?

@@ -1,0 +1,91 @@
+#!/bin/sh
+#
+# Start hal services launcher...
+#
+
+guardian_run_service()
+{
+	service_name=$1
+	if [ -f "$service_name" ] ; then
+		/usr/bin/guardian_run $service_name &
+		sleep 0.01
+	fi
+}
+
+start() {
+	printf "Starting launcher: "
+	# delete ota log file
+	rm -rf /data/applog/ota.log
+	guardian_run_service /usr/bin/run_uevent_monitor
+	guardian_run_service /usr/bin/run_input_event_monitor
+	#guardian_run_service /usr/bin/runWpas
+	guardian_run_service /usr/bin/runBluez
+	guardian_run_service /usr/bin/runBlueAlsa
+	#guardian_run_service /usr/bin/runWifiMgr
+	guardian_run_service /usr/bin/runBtMgr
+	guardian_run_service /usr/bin/runOtaMgr
+    /usr/bin/en_swap.sh
+	echo "done"
+}
+
+kill_services()
+{
+	service_name=$1
+	service_state=`ps | grep $service_name | grep -v grep`
+	if [ "" != "$service_state" ] ;then
+		killall -9 $service_name
+	fi
+}
+
+stop() {
+	printf "Stoping launcher: "
+	printf "Disconnect network .... "
+	wpa_cli -i wlan0 disconnect
+	echo > /tmp/guard_list
+	kill_services guardian_run
+	killall sysconfig-manager
+	sleep 0.1
+	killall CaptureFrame
+	killall wifi-manager
+	killall bt-manager
+	killall wpa_supplicant
+	killall bluetoothd
+	killall bluealsa
+	killall ota_mgr
+	killall ueventmon
+	killall input_subsytem_monitor
+	sleep 0.1
+	kill_services input_subsytem_monitor
+	kill_services ueventmon
+	kill_services ota_mgr
+	kill_services bt-manager
+	kill_services wifi-manager
+	kill_services bluealsa
+	kill_services bluetoothd
+	kill_services wpa_supplicant
+	kill_services CaptureFrame
+	bt_init.sh stop
+killall -9 adbd
+killall -9 mtp-server
+	sync
+
+	echo "done"
+}
+
+restart() {
+	stop
+	start
+}
+case "$1" in
+  start)
+		start
+	;;
+  stop)
+		stop
+        ;;
+  *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac
+exit 0

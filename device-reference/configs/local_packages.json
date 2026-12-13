@@ -1,0 +1,21 @@
+{
+    "version": "4.34.0",
+    "PackageList": [
+        {
+            "id": "8080222437664451",
+            "Name": "词典笔桌面",
+            "Category": "HOME",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8080222437664451.amr"
+        },
+        {
+            "id": "8080252464522508",
+            "Name": "查词翻译",
+            "Category": "SCANTRANS",
+            "SystemApp": true,
+            "Important": true,
+            "Path": "resources/presetpkgs/8080252464522508.amr"
+        }
+    ]
+}

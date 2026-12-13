@@ -1,0 +1,17 @@
+case "$1" in
+  start)
+	freq_adj high
+    /usr/bin/guardian_run /usr/bin/runSoundRecord start &
+    ;;
+  stop)
+    killall guardian_run
+    killall SoundPlayer
+    killall SoundRecord
+    killall CaptureFrame
+    ;;
+  *)
+    echo "Usage: $0 {start|stop}"
+    exit 1
+    ;;
+esac
+exit 0

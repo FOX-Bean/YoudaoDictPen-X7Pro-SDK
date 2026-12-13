@@ -1,0 +1,30 @@
+#!/bin/sh
+#
+# Start the network....
+#
+
+# Debian ifupdown needs the /run/network lock directory
+
+case "$1" in
+  start)
+	printf "Starting load modules: "
+	/usr/bin/load_module.sh
+	[ $? = 0 ] && echo "OK" || echo "FAIL"
+	if [ `get_pcba_version` == "RK3562_Y02_V0" ] || [ `get_pcba_version` == "RK3562_Y02-1_V0" ]; then
+                echo 0 > /sys/bus/i2c/drivers/iqs323/0-0044/enable
+        fi
+	;;
+  stop)
+	printf "Stopping modules: "
+	[ $? = 0 ] && echo "OK" || echo "FAIL"
+	;;
+  restart|reload)
+	"$0" stop
+	"$0" start
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

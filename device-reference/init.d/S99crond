@@ -1,0 +1,24 @@
+#!/bin/sh
+
+case "$1" in
+    start)
+        printf "Starting crond: "
+        mkdir -p /var/spool/cron/crontabs
+        echo "*/2 * * * *  /usr/bin/check_user_space.sh > /dev/null 2>&1" >> /tmp/crontab_file
+        echo "*/1 * * * *  /sbin/hwclock -w > /dev/null 2>&1" >> /tmp/crontab_file
+        crontab /tmp/crontab_file
+        crond &
+    ;;
+  stop)
+        printf "Stopping crond: "
+        killall -9 crond
+        rm -rf /tmp/crontab_file
+        rm -rf /var/spool/cron/crontabs
+    echo "OK"
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+esac
+
+exit $?
